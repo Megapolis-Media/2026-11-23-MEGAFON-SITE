@@ -5,7 +5,7 @@ import {DiscoBall} from './disco-ball.js';
 const $=s=>document.querySelector(s),section=$('.wave-journey'),slider=$('#mood'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let target=0;try{target=localStorage.getItem('wave-mood')==='1'?1:0}catch{}
 let mix=target,dragging=false,paused=reduced.matches,lastFrame=0,lastMix=-1,mediaPlaying=false;
-const score=new WaveScore({button:$('#sound'),status:$('#scoreStatus'),autoStart:true});
+const score=new WaveScore({button:$('#sound'),status:$('#scoreStatus'),autoStart:true,gestureTarget:section});
 const material=new MaterialKV($('.art-stack'),$('.journey-sticky'),{interactive:false});
 const disco=new DiscoBall($('#orbDance'));
 const journey=new WaveJourney(section,value=>setMood(value));

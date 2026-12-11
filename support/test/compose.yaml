@@ -1,0 +1,17 @@
+# Local-only fixture. Run with the main compose.yaml under a separate project.
+services:
+  support-adapter:
+    environment:
+      SUPPORT_API_URL: http://support-mock:4300/websites
+      SUPPORT_SITE_ORIGIN: http://127.0.0.1:${WEB_PORT:-4173}
+      SUPPORT_API_KEY: megafonradio-local-fixture-key
+    depends_on:
+      - support-mock
+  support-mock:
+    image: node:24-bookworm-slim
+    command: ["node", "/mock-platform.mjs"]
+    environment:
+      SITE_ORIGIN: http://127.0.0.1:${WEB_PORT:-4173}
+      PROBE_URL: http://web:8080
+    volumes:
+      - ./support/test/mock-platform.mjs:/mock-platform.mjs:ro

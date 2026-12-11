@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4173}:8080"
+    depends_on:
+      - support-adapter
+    restart: unless-stopped
+  support-adapter:
+    build: ./support
+    environment:
+      SUPPORT_API_URL: ${SUPPORT_API_URL:-https://help.megapolis.media/websites}
+      SUPPORT_SITE_ORIGIN: ${SUPPORT_SITE_ORIGIN:-}
+      SUPPORT_SITE_NAME: ${SUPPORT_SITE_NAME:-МегаФон Радио}
+      SUPPORT_API_KEY: ${SUPPORT_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4400/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    restart: unless-stopped
