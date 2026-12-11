@@ -1,0 +1,19 @@
+{
+  "name": "megafonradio-support-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/start.js",
+    "register": "node src/register.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/rate-limit": "^10.3.0",
+    "fastify": "^5.12.8"
+  }
+}

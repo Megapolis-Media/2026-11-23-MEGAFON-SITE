@@ -1,12 +1,40 @@
-import {createServer} from 'node:http';
+import {createServer, request} from 'node:http';
 import {createReadStream} from 'node:fs';
 import {stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 const root=resolve(process.argv[2]||'public'),dev=root===resolve('public'),port=Number(process.env.PORT||4173);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.mp3':'audio/mpeg','.mp4':'video/mp4'};
+
+function proxySupport(req, res) {
+ const supportPort = process.env.LOCAL_SUPPORT_PORT;
+ const unavailable = () => {
+  res.writeHead(503, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+  res.end(JSON.stringify({error:'Поддержка на этом сайте пока недоступна.',code:'SUPPORT_UNAVAILABLE'}));
+ };
+ if (!supportPort) { unavailable(); return; }
+ const {connection, ...headers} = req.headers;
+ const upstream = request({
+  hostname:'127.0.0.1', port:Number(supportPort), path:req.url, method:req.method, headers, timeout:30000,
+ }, (response) => {
+  res.writeHead(response.statusCode, response.headers);
+  response.on('error', () => res.destroy());
+  response.pipe(res);
+ });
+ upstream.on('timeout', () => upstream.destroy(new Error('Support proxy timeout')));
+ upstream.on('error', () => {
+  if (res.headersSent) res.destroy();
+  else if (!res.destroyed) unavailable();
+ });
+ res.on('close', () => upstream.destroy());
+ req.pipe(upstream);
+}
+
 createServer(async(req,res)=>{try{
- if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ if (pathname.startsWith('/support-api/') || pathname === '/.well-known/support-bridge.json') {
+  proxySupport(req,res);return;
+ }
+ if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}
  let path=resolve(root,'.'+pathname);if(path!==root&&!path.startsWith(root+sep)){res.writeHead(403);res.end();return}
  if(['/','/index.html','/experience','/experience/'].includes(pathname))path=dev?resolve('index.html'):resolve(root,'index.html');
  const file=await stat(path);if(!file.isFile()){res.writeHead(404);res.end();return}
