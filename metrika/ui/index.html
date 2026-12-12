@@ -3,35 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Яндекс.Метрика · МегаФон Радио</title>
-  <link rel="stylesheet" href="/admin/metrika/admin.css">
+  <title>Админка · МегаФон Радио</title>
+  <link rel="stylesheet" href="/admin/admin.css">
   <script type="module" src="/admin/metrika/admin.js"></script>
 </head>
 <body>
   <header><a href="/">МегаФон Радио</a>
-    <form class="logout" method="post" action="/admin/metrika/logout"><button type="submit">Выйти</button></form>
+    <form class="logout" method="post" action="/admin/logout"><button type="submit">Выйти</button></form>
   </header>
   <main>
-    <nav aria-label="Разделы настроек"><a href="/admin/metrika/" aria-current="page">Яндекс.Метрика</a></nav>
-    <h1>Яндекс.Метрика</h1>
-    <form id="metrika-settings">
-      <label for="counter">Номер счётчика</label>
-      <input id="counter" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" autocomplete="off">
-      <label class="toggle"><input id="enabled" type="checkbox"> Включить Яндекс.Метрику</label>
-      <label class="toggle"><input id="webvisor" type="checkbox"> Вебвизор</label>
-      <div class="import">
-        <label for="snippet">Импорт сниппета из TXT</label>
-        <input id="snippet" type="file" accept=".txt,text/plain">
-        <p>Номер и Вебвизор применятся после сохранения.</p>
-        <p id="import-status" role="status"></p>
-      </div>
-      <div class="actions">
-        <button id="save" type="submit" disabled>Сохранить</button>
-        <button id="check" type="button" disabled>Проверить подключение</button>
-      </div>
-      <p id="status" role="status"></p>
-      <a id="dashboard" target="_blank" rel="noopener noreferrer" hidden>Открыть счётчик в Яндекс.Метрике ↗</a>
-    </form>
+    <h1>Админка сайта</h1>
+    <nav aria-label="Разделы админки"><a href="#metrika">Яндекс.Метрика</a></nav>
+    <section id="metrika" aria-labelledby="metrika-title">
+      <h2 id="metrika-title">Яндекс.Метрика</h2>
+      <form id="metrika-settings">
+        <label for="counter">Номер счётчика</label>
+        <input id="counter" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" autocomplete="off">
+        <label class="toggle"><input id="enabled" type="checkbox"> Включить Яндекс.Метрику</label>
+        <label class="toggle"><input id="webvisor" type="checkbox"> Вебвизор</label>
+        <div class="import">
+          <label for="snippet">Импорт сниппета из TXT</label>
+          <input id="snippet" type="file" accept=".txt,text/plain">
+          <p>Номер и Вебвизор применятся после сохранения.</p>
+          <p id="import-status" role="status"></p>
+        </div>
+        <div class="actions">
+          <button id="save" type="submit" disabled>Сохранить</button>
+          <button id="check" type="button" disabled>Проверить подключение</button>
+        </div>
+        <p id="status" role="status"></p>
+        <a id="dashboard" target="_blank" rel="noopener noreferrer" hidden>Открыть счётчик в Яндекс.Метрике ↗</a>
+      </form>
+    </section>
   </main>
 </body>
 </html>

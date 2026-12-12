@@ -33,7 +33,7 @@ createServer(async(req,res)=>{try{
  if (pathname.startsWith('/support-api/') || pathname === '/.well-known/support-bridge.json') {
   proxyLocal(req,res,process.env.LOCAL_SUPPORT_PORT,{error:'Поддержка на этом сайте пока недоступна.',code:'SUPPORT_UNAVAILABLE'});return;
  }
- if (pathname === '/metrika-config.json' || /^\/admin\/metrika(?:\/|$)/.test(pathname)) {
+ if (pathname === '/metrika-config.json' || /^\/admin(?:\/|$)/.test(pathname)) {
   proxyLocal(req,res,process.env.LOCAL_METRIKA_PORT,{error:'Настройки Метрики недоступны.'});return;
  }
  if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}

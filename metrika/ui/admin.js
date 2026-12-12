@@ -21,7 +21,7 @@ function message(element, text, error = false) {
 
 async function request(options) {
   const response = await fetch('/admin/metrika/settings', options);
-  if (response.status === 401) window.location.replace('/admin/metrika/');
+  if (response.status === 401) window.location.replace('/admin');
   const body = await response.json();
   if (!response.ok) throw new Error(body.error);
   return body;
