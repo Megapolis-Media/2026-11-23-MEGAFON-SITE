@@ -5,6 +5,16 @@ services:
       - "127.0.0.1:${WEB_PORT:-4173}:8080"
     depends_on:
       - support-adapter
+      - metrika
+    restart: unless-stopped
+  metrika:
+    build: ./metrika
+    environment:
+      METRIKA_ADMIN_ORIGIN: ${METRIKA_ADMIN_ORIGIN:-https://megafonradio.ru}
+      METRIKA_ADMIN_USER: ${METRIKA_ADMIN_USER:-}
+      METRIKA_ADMIN_PASSWORD_HASH: ${METRIKA_ADMIN_PASSWORD_HASH:-}
+    volumes:
+      - metrika-settings:/app/data
     restart: unless-stopped
   support-adapter:
     build: ./support
@@ -20,3 +30,5 @@ services:
       start_period: 5s
       retries: 3
     restart: unless-stopped
+volumes:
+  metrika-settings:
