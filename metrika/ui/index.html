@@ -8,11 +8,13 @@
   <script type="module" src="/admin/metrika/admin.js"></script>
 </head>
 <body>
-  <header><a href="/">МегаФон Радио</a></header>
+  <header><a href="/">МегаФон Радио</a>
+    <form class="logout" method="post" action="/admin/metrika/logout"><button type="submit">Выйти</button></form>
+  </header>
   <main>
     <nav aria-label="Разделы настроек"><a href="/admin/metrika/" aria-current="page">Яндекс.Метрика</a></nav>
     <h1>Яндекс.Метрика</h1>
-    <form>
+    <form id="metrika-settings">
       <label for="counter">Номер счётчика</label>
       <input id="counter" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,14}" maxlength="15" autocomplete="off">
       <label class="toggle"><input id="enabled" type="checkbox"> Включить Яндекс.Метрику</label>
