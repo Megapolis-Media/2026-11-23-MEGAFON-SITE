@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !server.mjs
+!auth.mjs
 !settings.mjs
 !ui/
 !ui/**
