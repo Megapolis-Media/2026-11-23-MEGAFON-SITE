@@ -9,9 +9,9 @@ const origin = new URL(process.env.METRIKA_ADMIN_ORIGIN || 'https://megafonradio
 const auth = createAdminAuth(process.env.METRIKA_ADMIN_PASSWORD_HASH || '', origin.protocol === 'https:');
 const dataFile = join(process.env.METRIKA_DATA_DIR || 'artifacts/metrika', 'settings.json');
 const files = {
-  '/admin/metrika/': ['ui/index.html', 'text/html; charset=utf-8'],
+  '/admin': ['ui/index.html', 'text/html; charset=utf-8'],
   '/admin/metrika/admin.js': ['ui/admin.js', 'text/javascript; charset=utf-8'],
-  '/admin/metrika/admin.css': ['ui/admin.css', 'text/css; charset=utf-8'],
+  '/admin/admin.css': ['ui/admin.css', 'text/css; charset=utf-8'],
   '/admin/metrika/settings.mjs': ['settings.mjs', 'text/javascript; charset=utf-8'],
 };
 
@@ -61,15 +61,21 @@ const server = createServer(async (req, res) => {
       const settings = readSettings();
       return json(200, settings.enabled ? settings : { enabled: false });
     }
-    if (!/^\/admin\/metrika(?:\/|$)/.test(pathname)) return json(404, { error: 'Раздел не найден.' });
+    if (!/^\/admin(?:\/|$)/.test(pathname)) return json(404, { error: 'Раздел не найден.' });
     if (req.headers.host !== origin.host || !auth.configured) {
       return json(404, { error: 'Раздел не настроен.' });
     }
     res.setHeader('Content-Security-Policy', adminCsp);
-    if (req.method === 'GET' && pathname === '/admin/metrika') {
-      res.writeHead(308, { Location: '/admin/metrika/' }); return res.end();
+    // Native forms need the canonical Origin header for same-origin POSTs.
+    res.setHeader('Referrer-Policy', 'same-origin');
+    const pageRequest = req.method === 'GET' || req.method === 'HEAD';
+    if (pageRequest && pathname === '/admin/') {
+      res.writeHead(308, { Location: '/admin' }); return res.end();
     }
-    if (req.method === 'POST' && pathname === '/admin/metrika/login') {
+    if (pageRequest && ['/admin/metrika', '/admin/metrika/', '/admin/metrika/login'].includes(pathname)) {
+      res.writeHead(308, { Location: '/admin#metrika' }); return res.end();
+    }
+    if (req.method === 'POST' && pathname === '/admin/login') {
       if (req.headers.origin !== origin.origin) return json(403, { error: 'Адрес запроса не совпадает с адресом админки.' });
       if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type'] || '')) {
         return json(415, { error: 'Ожидается форма входа.' });
@@ -78,7 +84,7 @@ const server = createServer(async (req, res) => {
       if (raw === null) return json(413, { error: 'Слишком большой запрос.' });
       const result = auth.signIn(req, new URLSearchParams(raw).get('password'));
       if (result.status === 303) {
-        res.writeHead(303, { Location: '/admin/metrika/', 'Set-Cookie': result.cookie });
+        res.writeHead(303, { Location: '/admin', 'Set-Cookie': result.cookie });
         return res.end();
       }
       if (result.status === 429) {
@@ -88,13 +94,13 @@ const server = createServer(async (req, res) => {
       return showLogin(res, 401, 'Неверный пароль.');
     }
     const authenticated = auth.authorized(req);
-    if (!authenticated && req.method === 'GET' && pathname === '/admin/metrika/') return showLogin(res, 200);
-    if (!authenticated && !(req.method === 'GET' && pathname === '/admin/metrika/admin.css')) {
+    if (!authenticated && pageRequest && pathname === '/admin') return showLogin(res, 200);
+    if (!authenticated && !(pageRequest && pathname === '/admin/admin.css')) {
       return json(401, { error: 'Войдите в админку.' });
     }
-    if (req.method === 'POST' && pathname === '/admin/metrika/logout') {
+    if (req.method === 'POST' && pathname === '/admin/logout') {
       if (req.headers.origin !== origin.origin) return json(403, { error: 'Адрес запроса не совпадает с адресом админки.' });
-      res.writeHead(303, { Location: '/admin/metrika/', 'Set-Cookie': auth.signOut(req) });
+      res.writeHead(303, { Location: '/admin', 'Set-Cookie': auth.signOut(req) });
       return res.end();
     }
     if (req.method === 'GET' && pathname === '/admin/metrika/check') {
@@ -105,7 +111,7 @@ const server = createServer(async (req, res) => {
       }
       return diagnostic(res, settings.id);
     }
-    if (req.method === 'GET' && files[pathname]) {
+    if (pageRequest && files[pathname]) {
       const [file, type] = files[pathname];
       res.setHeader('Content-Type', type);
       return res.end(readFileSync(new URL(file, import.meta.url)));
